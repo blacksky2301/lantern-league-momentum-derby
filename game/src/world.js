@@ -899,7 +899,27 @@ export function stageScene(state, name) {
   state.rng = makeRng(state.seed + 99);
 
   if (name === 'cover') {
+    // Gameplay-first cover: Ember already attacking, carrier ringed with
+    // the pass lane open to the striker, both goals and teams in frame.
     state.phase = 'cover';
+    place(state, 0, 0, 142, 362, 1, 0);
+    place(state, 0, 1, 320, 470, 1, -0.2);
+    place(state, 0, 2, 430, 330, 1, 0.2);
+    place(state, 0, 3, 560, 500, 1, -0.3);
+    const carrier = place(state, 0, 4, 716, 442, 1, -0.5);
+    const striker = place(state, 0, 5, 952, 332, 1, 0.1);
+    place(state, 1, 0, 1140, 362, -1, 0);
+    place(state, 1, 1, 1006, 452, -1, -0.3);
+    place(state, 1, 2, 884, 300, -1, 0.2);
+    place(state, 1, 3, 800, 520, -1, -0.4);
+    place(state, 1, 4, 612, 318, -1, 0.4);
+    place(state, 1, 5, 486, 452, -1, 0);
+    state.ball.owner = carrier.id;
+    state.ball.lastTouch = 0;
+    state.ball.x = carrier.x + carrier.faceX * BALL.dribbleAhead;
+    state.ball.y = carrier.y + carrier.faceY * BALL.dribbleAhead;
+    state.activeIndex = carrier.id;
+    state.stageAim = { x: striker.x, y: striker.y };
     return state;
   }
 

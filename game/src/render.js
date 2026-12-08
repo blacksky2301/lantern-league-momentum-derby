@@ -99,11 +99,11 @@ function drawLanternStrings(ctx, state) {
 
 function drawPitch(ctx, state) {
   // Apron and mowing stripes.
-  ctx.fillStyle = '#14532d';
+  ctx.fillStyle = '#1b6b38';
   ctx.fillRect(PITCH.left - 26, PITCH.top - 14, PITCH.width + 52, PITCH.height + 28);
   const stripes = 12;
   for (let i = 0; i < stripes; i += 1) {
-    ctx.fillStyle = i % 2 === 0 ? '#207f3f' : '#17652f';
+    ctx.fillStyle = i % 2 === 0 ? '#2fa84f' : '#238a40';
     ctx.fillRect(
       PITCH.left + (PITCH.width / stripes) * i, PITCH.top,
       PITCH.width / stripes + 1, PITCH.height,
@@ -111,8 +111,8 @@ function drawPitch(ctx, state) {
   }
   // Floodlight sheen and grass speckle.
   const sheen = ctx.createRadialGradient(PITCH.midX, PITCH.midY, 120, PITCH.midX, PITCH.midY, 760);
-  sheen.addColorStop(0, 'rgba(255,244,200,0.13)');
-  sheen.addColorStop(1, 'rgba(0,20,10,0.22)');
+  sheen.addColorStop(0, 'rgba(255,244,200,0.20)');
+  sheen.addColorStop(1, 'rgba(0,20,10,0.10)');
   ctx.fillStyle = sheen;
   ctx.fillRect(PITCH.left, PITCH.top, PITCH.width, PITCH.height);
   ctx.fillStyle = 'rgba(255,255,255,0.05)';
@@ -190,6 +190,18 @@ function drawPitch(ctx, state) {
     ctx.lineWidth = 3;
   }
 
+  // Ad boards on the apron, derby-night sponsors.
+  const boardWords = ['LANTERN LEAGUE', 'EMBER v TIDE', 'MOMENTUM DERBY', 'PASS · CHARGE · STRIKE'];
+  for (const boardY of [PITCH.top - 13, PITCH.bottom + 1]) {
+    for (let i = 0; i < 4; i += 1) {
+      const bx = PITCH.left + i * (PITCH.width / 4);
+      ctx.fillStyle = i % 2 === 0 ? '#123a6e' : '#f4f6fb';
+      ctx.fillRect(bx, boardY, PITCH.width / 4 - 3, 12);
+      text(ctx, boardWords[i], bx + PITCH.width / 8, boardY + 6.5, 9.5,
+        i % 2 === 0 ? '#ffffff' : '#123a6e');
+    }
+  }
+
   // Corner arcs and flags.
   const corners = [
     [PITCH.left, PITCH.top, 0], [PITCH.right, PITCH.top, Math.PI / 2],
@@ -238,7 +250,7 @@ function drawPlayer(ctx, state, player) {
 
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(1.13, 1.13);
+  ctx.scale(1.30, 1.30);
   if (dive > 0) ctx.rotate(player.diveDirY * dive * 1.15);
   const lean = clampLean(player.faceX) * 3;
   const swing = Math.sin(player.runPhase) * clampLean(speed / 26);
@@ -303,7 +315,7 @@ function drawPlayer(ctx, state, player) {
 
   // The human's player wears a pulsing ring and a marker.
   if (player.id === state.activeIndex && player.team === 0
-    && (state.phase === 'play' || state.phase === 'goal')) {
+    && (state.phase === 'play' || state.phase === 'goal' || state.phase === 'cover')) {
     const pulse = 19 + Math.sin(state.animTime * 6) * 2;
     ctx.strokeStyle = '#ffd166';
     ctx.lineWidth = 3;
@@ -385,7 +397,7 @@ function drawBall(ctx, state) {
 }
 
 function drawAimGuide(ctx, state, ui) {
-  if (state.phase !== 'play' || state.freeze > 0) return;
+  if ((state.phase !== 'play' && state.phase !== 'cover') || state.freeze > 0) return;
   const owner = state.ball.owner >= 0 ? state.players[state.ball.owner] : null;
   if (!owner || owner.team !== 0) return;
   const aim = state.stageAim ?? ui.mouse;
@@ -510,7 +522,7 @@ function drawHud(ctx, state, ui) {
 
 function drawEventStrip(ctx, state) {
   if (!state.event || state.animTime >= state.event.until) return;
-  if (state.phase === 'goal') return; // the big banner covers it
+  if (state.phase === 'goal' || state.phase === 'cover') return; // banner / cover UI covers it
   const { title, sub } = state.event;
   ctx.font = '800 19px "Segoe UI", system-ui, sans-serif';
   const w = Math.max(ctx.measureText(title).width, sub.length * 7.4) + 56;
@@ -561,41 +573,42 @@ function drawButton(ctx, rect, label, hot) {
 
 function drawCover(ctx, state, ui) {
   if (state.phase !== 'cover') return;
-  const shade = ctx.createLinearGradient(0, 60, 0, 662);
-  shade.addColorStop(0, 'rgba(5,10,24,0.66)');
-  shade.addColorStop(0.45, 'rgba(5,10,24,0.18)');
-  shade.addColorStop(1, 'rgba(5,10,24,0.55)');
-  ctx.fillStyle = shade;
-  ctx.fillRect(0, 60, VIEW.width, 602);
-
+  // Gameplay-first cover: the live attack stays fully visible, the title
+  // rides in a compact scrim at the top of the pitch.
+  ctx.fillStyle = 'rgba(6,12,26,0.78)';
+  rr(ctx, VIEW.width / 2 - 392, 104, 784, 118, 18);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,209,102,0.65)';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
   ctx.save();
   ctx.shadowColor = 'rgba(255,160,40,0.85)';
-  ctx.shadowBlur = 26;
-  text(ctx, 'LANTERN LEAGUE', VIEW.width / 2, 138, 72, '#fff3d6');
+  ctx.shadowBlur = 20;
+  text(ctx, 'LANTERN LEAGUE', VIEW.width / 2, 140, 52, '#fff3d6');
   ctx.restore();
-  text(ctx, 'M O M E N T U M   D E R B Y', VIEW.width / 2, 188, 27, '#ffd166');
+  text(ctx, 'M O M E N T U M   D E R B Y', VIEW.width / 2, 176, 21, '#ffd166');
   text(ctx, 'Chain five passes to charge the Lantern Strike — then bury it.',
-    VIEW.width / 2, 226, 20, '#eef3ff', 'center', 650);
+    VIEW.width / 2, 202, 17, '#eef3ff', 'center', 650);
 
   // The mechanic in one pill: passes light the lanterns, the shot flies.
   ctx.fillStyle = 'rgba(8,13,26,0.88)';
-  rr(ctx, VIEW.width / 2 - 330, 252, 660, 58, 16);
+  rr(ctx, VIEW.width / 2 - 300, 232, 600, 50, 14);
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,209,102,0.75)';
   ctx.lineWidth = 1.8;
   ctx.stroke();
-  text(ctx, 'PASS', VIEW.width / 2 - 272, 282, 19, '#ffffff');
+  text(ctx, 'PASS', VIEW.width / 2 - 244, 258, 18, '#ffffff');
   for (let i = 0; i < 5; i += 1) {
-    const x = VIEW.width / 2 - 196 + i * 36;
+    const x = VIEW.width / 2 - 176 + i * 34;
     ctx.fillStyle = '#ffb347';
     ctx.beginPath();
-    ctx.ellipse(x, 281, 11, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, 257, 10.5, 12.5, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#ffe3a3';
     ctx.stroke();
   }
-  text(ctx, '→', VIEW.width / 2 + 8, 281, 26, '#ffd166');
-  text(ctx, 'LANTERN STRIKE', VIEW.width / 2 + 152, 282, 21, '#ffd166');
+  text(ctx, '→', VIEW.width / 2 + 8, 257, 24, '#ffd166');
+  text(ctx, 'LANTERN STRIKE', VIEW.width / 2 + 140, 258, 20, '#ffd166');
 
   const play = BUTTONS.play;
   const hot = ui.mouse.x >= play.x && ui.mouse.x <= play.x + play.w
@@ -613,8 +626,7 @@ function drawCover(ctx, state, ui) {
     text(ctx, labels[i], rect.x + rect.w / 2, rect.y + rect.h / 2 + 1, 15,
       selected ? '#3a2205' : '#c7d5ee');
   });
-  text(ctx, 'EMBER (you, red) attack right in the first half · two halves, ends swap at 45\'',
-    VIEW.width / 2, 648, 14.5, '#e6edf9', 'center', 600);
+  // (attack direction is in the pause help; cover stays clean)
 }
 
 function drawPause(ctx, state) {
