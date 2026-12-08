@@ -899,23 +899,37 @@ export function stageScene(state, name) {
   state.rng = makeRng(state.seed + 99);
 
   if (name === 'cover') {
-    // Gameplay-first cover: Ember already attacking, carrier ringed with
-    // the pass lane open to the striker, both goals and teams in frame.
+    // Live-match cover: 67', 1-1, five passes chained and the Lantern
+    // Strike charged — Ember's number 10 about to bury it, exactly the
+    // moment the goal shot pays off at 78'. No menu panel over the pitch.
     state.phase = 'cover';
-    place(state, 0, 0, 142, 362, 1, 0);
-    place(state, 0, 1, 320, 470, 1, -0.2);
-    place(state, 0, 2, 430, 330, 1, 0.2);
-    place(state, 0, 3, 560, 500, 1, -0.3);
-    const carrier = place(state, 0, 4, 716, 442, 1, -0.5);
-    const striker = place(state, 0, 5, 952, 332, 1, 0.1);
-    place(state, 1, 0, 1140, 362, -1, 0);
-    place(state, 1, 1, 1006, 452, -1, -0.3);
-    place(state, 1, 2, 884, 300, -1, 0.2);
-    place(state, 1, 3, 800, 520, -1, -0.4);
-    place(state, 1, 4, 612, 318, -1, 0.4);
-    place(state, 1, 5, 486, 452, -1, 0);
+    state.half = 2;
+    state.attackDir = [-1, 1];
+    state.score = [1, 1];
+    state.elapsed = (state.duration * 67.5) / 90;
+    state.momentum = 5;
+    state.chain = 5;
+    state.excitement = 0.85;
+    stagedStats(state,
+      { shots: 6, onTarget: 4, passesTried: 44, passesDone: 36 },
+      { shots: 5, onTarget: 3, passesTried: 38, passesDone: 30 },
+      [58, 49]);
+    place(state, 0, 0, 1138, 362, -1, 0);
+    place(state, 0, 1, 905, 215, -1, 0.2);
+    place(state, 0, 2, 925, 512, -1, -0.2);
+    place(state, 0, 3, 655, 255, -1, 0.3);
+    const carrier = place(state, 0, 4, 402, 492, -1, -0.45);
+    const striker = place(state, 0, 5, 252, 408, -1, -0.1);
+    const keeper = place(state, 1, 0, 150, 386, 1, 0.15);
+    keeper.diveT = 0;
+    place(state, 1, 1, 300, 292, 1, 0.3);
+    place(state, 1, 2, 330, 545, 1, -0.2);
+    place(state, 1, 3, 545, 460, 1, 0.4);
+    place(state, 1, 4, 585, 205, 1, -0.3);
+    place(state, 1, 5, 760, 368, 1, 0);
     state.ball.owner = carrier.id;
     state.ball.lastTouch = 0;
+    state.ball.lantern = true;
     state.ball.x = carrier.x + carrier.faceX * BALL.dribbleAhead;
     state.ball.y = carrier.y + carrier.faceY * BALL.dribbleAhead;
     state.activeIndex = carrier.id;

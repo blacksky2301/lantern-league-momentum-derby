@@ -7,10 +7,10 @@ import { clockMinute, possessionShare } from './world.js';
 import { scatter } from './random.js';
 
 export const BUTTONS = {
-  play: { x: VIEW.width / 2 - 130, y: 512, w: 260, h: 62 },
+  play: { x: VIEW.width / 2 - 120, y: 596, w: 240, h: 46 },
   rematch: { x: VIEW.width / 2 - 120, y: 548, w: 240, h: 54 },
   durations: [0, 1, 2].map((i) => ({
-    x: VIEW.width / 2 - 198 + i * 136, y: 590, w: 124, h: 38,
+    x: 24 + i * 100, y: 608, w: 92, h: 34,
   })),
 };
 
@@ -322,6 +322,18 @@ function drawPlayer(ctx, state, player) {
     ctx.beginPath();
     ctx.ellipse(player.x, player.y + 15, pulse, pulse * 0.36, 0, 0, Math.PI * 2);
     ctx.stroke();
+    if (state.phase !== 'goal') {
+      const tag = `${player.number} EMBER`;
+      ctx.font = '800 12px "Segoe UI", system-ui, sans-serif';
+      const tw = ctx.measureText(tag).width + 18;
+      ctx.fillStyle = 'rgba(8,13,26,0.88)';
+      rr(ctx, player.x - tw / 2, player.y - 68, tw, 20, 10);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,209,102,0.8)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      text(ctx, tag, player.x, player.y - 57, 12, '#ffd166');
+    }
     ctx.fillStyle = '#ffd166';
     ctx.beginPath();
     ctx.moveTo(player.x - 7, player.y - 42);
@@ -573,42 +585,32 @@ function drawButton(ctx, rect, label, hot) {
 
 function drawCover(ctx, state, ui) {
   if (state.phase !== 'cover') return;
-  // Gameplay-first cover: the live attack stays fully visible, the title
-  // rides in a compact scrim at the top of the pitch.
-  ctx.fillStyle = 'rgba(6,12,26,0.78)';
-  rr(ctx, VIEW.width / 2 - 392, 104, 784, 118, 18);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,209,102,0.65)';
-  ctx.lineWidth = 1.8;
-  ctx.stroke();
-  ctx.save();
-  ctx.shadowColor = 'rgba(255,160,40,0.85)';
-  ctx.shadowBlur = 20;
-  text(ctx, 'LANTERN LEAGUE', VIEW.width / 2, 140, 52, '#fff3d6');
-  ctx.restore();
-  text(ctx, 'M O M E N T U M   D E R B Y', VIEW.width / 2, 176, 21, '#ffd166');
-  text(ctx, 'Chain five passes to charge the Lantern Strike — then bury it.',
-    VIEW.width / 2, 202, 17, '#eef3ff', 'center', 650);
-
-  // The mechanic in one pill: passes light the lanterns, the shot flies.
+  // Live-match cover (round-2 neighbours all show a match in progress, no
+  // menu panel): the title already rides in the HUD, so the pitch stays
+  // fully visible. One slim pill states the mechanic; PLAY and the length
+  // chips hug the bottom apron.
   ctx.fillStyle = 'rgba(8,13,26,0.88)';
-  rr(ctx, VIEW.width / 2 - 300, 232, 600, 50, 14);
+  rr(ctx, VIEW.width / 2 - 290, 68, 580, 38, 19);
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,209,102,0.75)';
   ctx.lineWidth = 1.8;
   ctx.stroke();
-  text(ctx, 'PASS', VIEW.width / 2 - 244, 258, 18, '#ffffff');
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.arc(VIEW.width / 2 - 256, 87, 6, 0, Math.PI * 2);
+  ctx.fill();
+  text(ctx, 'LIVE', VIEW.width / 2 - 224, 88, 15, '#ffffff');
+  text(ctx, 'CHAIN 5 PASSES', VIEW.width / 2 - 112, 88, 17, '#ffffff');
   for (let i = 0; i < 5; i += 1) {
-    const x = VIEW.width / 2 - 176 + i * 34;
+    const x = VIEW.width / 2 - 14 + i * 25;
     ctx.fillStyle = '#ffb347';
     ctx.beginPath();
-    ctx.ellipse(x, 257, 10.5, 12.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, 87, 8, 10, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#ffe3a3';
     ctx.stroke();
   }
-  text(ctx, '→', VIEW.width / 2 + 8, 257, 24, '#ffd166');
-  text(ctx, 'LANTERN STRIKE', VIEW.width / 2 + 140, 258, 20, '#ffd166');
+  text(ctx, '\u2192 LANTERN STRIKE', VIEW.width / 2 + 188, 88, 17, '#ffd166');
 
   const play = BUTTONS.play;
   const hot = ui.mouse.x >= play.x && ui.mouse.x <= play.x + play.w
